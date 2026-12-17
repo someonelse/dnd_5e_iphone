@@ -534,6 +534,91 @@
       cursor: default;
     }
 
+    /* PHB 2024 Character Creation Components */
+    .feat-card {
+      background: #161822;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: var(--font-small);
+      line-height: 1.5;
+    }
+    .feat-card h4 {
+      color: var(--accent);
+      font-size: calc(var(--font-small) + 1px);
+      margin-bottom: 4px;
+      letter-spacing: 0.3px;
+    }
+    .feat-list { list-style: none; display: flex; flex-direction: column; gap: 5px; }
+    .feat-list li {
+      padding-left: 12px;
+      position: relative;
+      color: var(--text);
+    }
+    .feat-list li::before {
+      content: "\25B8";
+      position: absolute;
+      left: 0;
+      color: var(--accent);
+    }
+    .feat-list li strong { color: var(--cyan); font-weight: 600; }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      width: 100%;
+    }
+    .chip {
+      background: #12141c;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: var(--font-small);
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .chip:hover { border-color: var(--accent); }
+    .chip.selected {
+      background: rgba(229, 169, 60, 0.15);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .equip-opt-btn {
+      width: 100%;
+      text-align: left;
+      background: #12141c;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: var(--font-small);
+      line-height: 1.5;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .equip-opt-btn:hover { border-color: var(--accent); }
+    .equip-opt-btn.selected {
+      background: rgba(229, 169, 60, 0.12);
+      border-color: var(--accent);
+    }
+    .equip-opt-btn strong { color: var(--accent); display: block; margin-bottom: 3px; font-size: calc(var(--font-small) + 1px); }
+
+    .suggest-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(91, 192, 190, 0.07);
+      border: 1px solid rgba(91, 192, 190, 0.3);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: var(--font-small);
+      line-height: 1.45;
+    }
+    .suggest-row strong { color: var(--cyan); white-space: nowrap; }
+
     .hw-note {
       font-size: var(--font-small);
       color: var(--muted);
@@ -995,23 +1080,26 @@
 
   // Item catalog for equipping weapons/armor/shields and using consumables
   const ITEM_CATALOG = {
-    // Weapons
-    "Greataxe": { type: "weapon", meta: "1d12 slashing · Two-Handed", twoHanded: true },
-    "2 Handaxes": { type: "weapon", meta: "1d6 slashing · Light, Thrown" },
-    "Rapier": { type: "weapon", meta: "1d8 piercing · Finesse" },
+    // Weapons (PHB 2024 Ch. 6)
+    "Greataxe": { type: "weapon", meta: "1d12 slashing · Two-Handed, Heavy", twoHanded: true },
+    "Greatsword": { type: "weapon", meta: "2d6 slashing · Two-Handed, Heavy", twoHanded: true },
+    "Flail": { type: "weapon", meta: "1d8 bludgeoning" },
+    "Spear": { type: "weapon", meta: "1d6 piercing · Versatile (1d10), Thrown (20/60)" },
+    "Handaxe": { type: "weapon", meta: "1d6 slashing · Light, Thrown (20/60)" },
+    "Javelin": { type: "weapon", meta: "1d4 piercing · Light, Thrown (30/120)" },
     "Mace": { type: "weapon", meta: "1d6 bludgeoning" },
     "Quarterstaff": { type: "weapon", meta: "1d6 bludgeoning · Versatile (1d8)" },
     "Longsword": { type: "weapon", meta: "1d8 slashing · Versatile (1d10)" },
-    "Light Crossbow": { type: "weapon", meta: "1d8 piercing · Ranged, Two-Handed", twoHanded: true },
+    "Scimitar": { type: "weapon", meta: "1d6 slashing · Finesse, Light" },
+    "Light Crossbow": { type: "weapon", meta: "1d8 piercing · Ranged, Two-Handed, Loading (80/320)", twoHanded: true },
     "Shortsword": { type: "weapon", meta: "1d6 piercing · Finesse, Light" },
-    "2 Shortswords": { type: "weapon", meta: "1d6 piercing · Finesse, Light" },
-    "10 Darts": { type: "weapon", meta: "1d4 piercing · Finesse, Thrown" },
-    "Longbow": { type: "weapon", meta: "1d8 piercing · Ranged, Two-Handed", twoHanded: true },
-    "Shortbow": { type: "weapon", meta: "1d6 piercing · Ranged, Two-Handed", twoHanded: true },
-    "2 Daggers": { type: "weapon", meta: "1d4 piercing · Finesse, Light, Thrown" },
+    "Sickle": { type: "weapon", meta: "1d4 slashing · Light" },
+    "Longbow": { type: "weapon", meta: "1d8 piercing · Ranged, Two-Handed (150/600)", twoHanded: true },
+    "Shortbow": { type: "weapon", meta: "1d6 piercing · Ranged, Two-Handed (80/320)", twoHanded: true },
+    "Dagger": { type: "weapon", meta: "1d4 piercing · Finesse, Light, Thrown (20/60)" },
     // Armor
     "Leather Armor": { type: "armor", baseAc: 11, dexCap: null, meta: "Light Armor · AC 11 + DEX" },
-    "Studded Leather": { type: "armor", baseAc: 12, dexCap: null, meta: "Light Armor · AC 12 + DEX" },
+    "Studded Leather Armor": { type: "armor", baseAc: 12, dexCap: null, meta: "Light Armor · AC 12 + DEX" },
     "Hide Armor": { type: "armor", baseAc: 12, dexCap: 2, meta: "Medium Armor · AC 12 + DEX (max 2)" },
     "Chain Shirt": { type: "armor", baseAc: 13, dexCap: 2, meta: "Medium Armor · AC 13 + DEX (max 2)" },
     "Scale Mail": { type: "armor", baseAc: 14, dexCap: 2, meta: "Medium Armor · AC 14 + DEX (max 2)" },
@@ -1055,93 +1143,456 @@
       const twoHanded = /(greataxe|greatsword|maul|halberd|glaive|pike|longbow|shortbow|crossbow)/i.test(itemName);
       return { type: "weapon", meta: twoHanded ? "Weapon · Two-Handed" : "Weapon", twoHanded };
     }
-    return { type: "gear", meta: "Gear / Pack" };
+    if (lower.includes("pack") || lower.includes("pouch") || lower.includes("rope") || lower.includes("tent") ||
+        lower.includes("bedroll") || lower.includes("ration") || lower.includes("lantern") || lower.includes("lamp")) {
+      return { type: "gear", meta: "Gear / Pack" };
+    }
+    if (lower.includes("kit")) return { type: "gear", meta: "Tool Kit" };
+    if (lower.includes("focus") || lower.includes("symbol") || lower.includes("spellbook") ||
+        lower.includes("instrument") || lower.includes("gaming set") || lower.includes("tools")) {
+      return { type: "gear", meta: "Focus / Tool" };
+    }
+    if (lower.includes("arrow") || lower.includes("bolt")) return { type: "gear", meta: "Ammunition" };
+    if (lower.includes("robe") || lower.includes("clothes") || lower.includes("costume")) return { type: "gear", meta: "Clothing" };
+    if (/^\d+ gp$/i.test(lower.trim())) return { type: "gear", meta: "Gold Pieces" };
+    return { type: "gear", meta: "Gear / Equipment" };
   }
 
+  // PHB 2024 Ch. 4 — Character Origins: 10 species. No fixed stat bonuses;
+  // features only. `subraces` = lineage/ancestor choices (name -> feature text).
   const RACES = {
-    "Human": { bonuses: { STR:1, DEX:1, CON:1, INT:1, WIS:1, CHA:1 }, traits: "Versatile (+1 to all Ability Scores, Speed 30ft)" },
-    "Elf (High/Wood)": { bonuses: { DEX:2, INT:1 }, traits: "Darkvision 60ft, Keen Senses, Fey Ancestry (+2 DEX, +1 INT)" },
-    "Dwarf (Mountain/Hill)": { bonuses: { CON:2, WIS:1 }, traits: "Darkvision 60ft, Dwarven Resilience vs Poison (+2 CON, +1 WIS)" },
-    "Halfling": { bonuses: { DEX:2, CHA:1 }, traits: "Lucky (reroll 1s), Brave, Halfling Nimbleness (+2 DEX, +1 CHA)" },
-    "Dragonborn": { bonuses: { STR:2, CHA:1 }, traits: "Draconic Ancestry, Breath Weapon, Damage Resistance (+2 STR, +1 CHA)" },
-    "Gnome": { bonuses: { INT:2, CON:1 }, traits: "Darkvision 60ft, Gnome Cunning vs Magic (+2 INT, +1 CON)" },
-    "Half-Elf": { bonuses: { CHA:2, DEX:1, WIS:1 }, traits: "Darkvision 60ft, Fey Ancestry (+2 CHA, +1 DEX, +1 WIS)" },
-    "Half-Orc": { bonuses: { STR:2, CON:1 }, traits: "Darkvision 60ft, Relentless Endurance, Savage Attacks (+2 STR, +1 CON)" },
-    "Tiefling": { bonuses: { CHA:2, INT:1 }, traits: "Darkvision 60ft, Hellish Resistance (Fire), Infernal Legacy (+2 CHA, +1 INT)" }
-  };
-
-  const CLASSES = {
-    "Barbarian": {
-      hitDie: 12, saves: ["STR", "CON"], skillCount: 2,
-      skillPool: ["Animal Handling", "Athletics", "Intimidation", "Nature", "Perception", "Survival"],
-      gear: ["Greataxe", "2 Handaxes", "Explorer's Pack", "Potion of Healing"]
+    "Aasimar": {
+      speed: 30, sizeChoice: ["Medium", "Small"],
+      features: [
+        ["Celestial Resistance", "Resistance to Necrotic and Radiant damage."],
+        ["Darkvision", "60 feet."],
+        ["Healing Hands", "As a Magic action, touch a creature and roll d4s equal to your Proficiency Bonus; it regains that many Hit Points. Once per Long Rest."],
+        ["Light Bearer", "You know the Light cantrip (Charisma is your spellcasting ability)."]
+      ],
+      note: "Celestial Revelation at level 3: transform as a Bonus Action for 1 minute — Heavenly Wings (Fly Speed), Inner Radiance (Radiant damage aura), or Necrotic Shroud (Frightened aura)."
     },
-    "Bard": {
-      hitDie: 8, saves: ["DEX", "CHA"], skillCount: 3,
-      skillPool: Object.keys(SKILLS),
-      gear: ["Rapier", "Lute", "Leather Armor", "Spells (Vicious Mockery, Healing Word, Charm Person)", "Potion of Healing"]
+    "Dragonborn": {
+      speed: 30,
+      features: [
+        ["Breath Weapon", "When you take the Attack action, replace one attack with a 15-ft Cone or 30-ft Line exhalation (choose each time). Dexterity save DC 8 + CON mod + PB; on failure 1d10 damage of your draconic type (2d10 at lvl 5, 3d10 at 11, 4d10 at 17), half on success. Uses = Proficiency Bonus per Long Rest."],
+        ["Damage Resistance", "Resistance to the damage type of your Draconic Ancestry."],
+        ["Darkvision", "60 feet."],
+        ["Draconic Flight (Lvl 5)", "As a Bonus Action, sprout spectral wings for 10 minutes; Fly Speed equal to your Speed. Once per Long Rest."]
+      ],
+      subraces: {
+        "Black": "Acid damage type",
+        "Blue": "Lightning damage type",
+        "Brass": "Fire damage type",
+        "Bronze": "Lightning damage type",
+        "Copper": "Acid damage type",
+        "Gold": "Fire damage type",
+        "Green": "Poison damage type",
+        "Red": "Fire damage type",
+        "Silver": "Cold damage type",
+        "White": "Cold damage type"
+      }
     },
-    "Cleric": {
-      hitDie: 8, saves: ["WIS", "CHA"], skillCount: 2,
-      skillPool: ["History", "Insight", "Medicine", "Persuasion", "Religion"],
-      gear: ["Mace", "Scale Mail", "Shield", "Holy Symbol", "Spells (Sacred Flame, Cure Wounds, Guiding Bolt)", "Potion of Healing"]
+    "Dwarf": {
+      speed: 30,
+      features: [
+        ["Darkvision", "120 feet."],
+        ["Dwarven Resilience", "Resistance to Poison damage; Advantage on saving throws against the Poisoned condition."],
+        ["Dwarven Toughness", "Hit Point maximum increases by 1, and by 1 more whenever you gain a level."],
+        ["Stonecunning", "As a Bonus Action, Tremorsense 60 ft for 10 minutes (must be on or touching stone). Uses = Proficiency Bonus per Long Rest."]
+      ]
     },
-    "Druid": {
-      hitDie: 8, saves: ["INT", "WIS"], skillCount: 2,
-      skillPool: ["Arcana", "Animal Handling", "Insight", "Medicine", "Nature", "Perception", "Religion", "Survival"],
-      gear: ["Quarterstaff", "Leather Armor", "Wooden Shield", "Druidic Focus", "Spells (Shillelagh, Entangle, Cure Wounds)", "Potion of Healing"]
+    "Elf": {
+      speed: 30,
+      features: [
+        ["Darkvision", "60 feet."],
+        ["Fey Ancestry", "Advantage on saving throws against the Charmed condition."],
+        ["Keen Senses", "Proficiency in one skill of your choice: Insight, Perception, or Survival."],
+        ["Trance", "You don't need to sleep; a Long Rest takes only 4 hours of trancelike meditation."]
+      ],
+      subraces: {
+        "Drow": "Darkvision increases to 120 ft. You know the Dancing Lights cantrip. Lvl 3: Faerie Fire, Lvl 5: Darkness (always prepared; cast once without a slot, regained on Long Rest).",
+        "High Elf": "You know the Prestidigitation cantrip (may be swapped for another Wizard-list cantrip after each Long Rest). Lvl 3: Detect Magic, Lvl 5: Misty Step.",
+        "Wood Elf": "Your Speed increases to 35 ft. You know the Druidcraft cantrip. Lvl 3: Longstrider, Lvl 5: Pass without Trace."
+      },
+      note: "Lineage spells use Intelligence, Wisdom, or Charisma as your spellcasting ability (choose when you select your lineage)."
     },
-    "Fighter": {
-      hitDie: 10, saves: ["STR", "CON"], skillCount: 2,
-      skillPool: ["Acrobatics", "Animal Handling", "Athletics", "History", "Insight", "Intimidation", "Perception", "Survival"],
-      gear: ["Longsword", "Shield", "Chain Mail", "Light Crossbow", "Potion of Healing"]
+    "Gnome": {
+      speed: 30,
+      features: [
+        ["Darkvision", "60 feet."],
+        ["Gnomish Cunning", "Advantage on Intelligence, Wisdom, and Charisma saving throws."]
+      ],
+      subraces: {
+        "Forest Gnome": "You know the Minor Illusion cantrip. You always have Speak with Animals prepared; cast it without a slot PB times per Long Rest (or with slots).",
+        "Rock Gnome": "You know the Mending and Prestidigitation cantrips. Spend 10 minutes casting Prestidigitation to create a Tiny clockwork device (AC 5, 1 HP) that repeats one of its effects on touch; up to 3 at once, each lasts 8 hours."
+      },
+      note: "Lineage spells use Intelligence, Wisdom, or Charisma as your spellcasting ability (choose when you select your lineage)."
     },
-    "Monk": {
-      hitDie: 8, saves: ["STR", "DEX"], skillCount: 2,
-      skillPool: ["Acrobatics", "Athletics", "History", "Insight", "Religion", "Stealth"],
-      gear: ["Shortsword", "10 Darts", "Explorer's Pack", "Potion of Healing"]
+    "Goliath": {
+      speed: 35,
+      features: [
+        ["Large Form (Lvl 5)", "As a Bonus Action, become Large for 10 minutes if space allows; Advantage on Strength checks and Speed +10 ft. Once per Long Rest."],
+        ["Powerful Build", "Advantage on saving throws to end the Grappled condition; count as one size larger for carrying capacity."]
+      ],
+      subraces: {
+        "Jaunt (Cloud Giant)": "As a Bonus Action, magically teleport up to 30 ft to an unoccupied space you can see. Uses = PB per Long Rest.",
+        "Fire's Burn (Fire Giant)": "When your attack hits and deals damage, also deal 1d10 Fire damage. Uses = PB per Long Rest.",
+        "Frost's Chill (Frost Giant)": "When your attack hits and deals damage, also deal 1d6 Cold damage and reduce its Speed by 10 ft until the start of your next turn. Uses = PB per Long Rest.",
+        "Hill's Tumble (Hill Giant)": "When you hit a Large or smaller creature with an attack that deals damage, give it the Prone condition. Uses = PB per Long Rest.",
+        "Stone's Endurance (Stone Giant)": "Reaction when you take damage: roll 1d12 + CON mod and reduce the damage by that total. Uses = PB per Long Rest.",
+        "Storm's Thunder (Storm Giant)": "Reaction when a creature within 60 ft deals damage to you: deal 1d8 Thunder damage to it. Uses = PB per Long Rest."
+      }
     },
-    "Paladin": {
-      hitDie: 10, saves: ["WIS", "CHA"], skillCount: 2,
-      skillPool: ["Athletics", "Insight", "Intimidation", "Medicine", "Persuasion", "Religion"],
-      gear: ["Longsword", "Shield", "Chain Mail", "Holy Symbol (Lay on Hands 5 HP, Divine Sense)", "Potion of Healing"]
+    "Halfling": {
+      speed: 30,
+      features: [
+        ["Brave", "Advantage on saving throws against the Frightened condition."],
+        ["Halfling Nimbleness", "You can move through the space of any creature larger than you (can't stop there)."],
+        ["Luck", "When you roll a 1 on a D20 Test, reroll it and use the new result."],
+        ["Naturally Stealthy", "You can Hide even when obscured only by a creature at least one size larger than you."]
+      ]
     },
-    "Ranger": {
-      hitDie: 10, saves: ["STR", "DEX"], skillCount: 3,
-      skillPool: ["Animal Handling", "Athletics", "Insight", "Investigation", "Nature", "Perception", "Stealth", "Survival"],
-      gear: ["Longbow", "2 Shortswords", "Scale Mail", "Explorer's Pack", "Potion of Healing"]
+    "Human": {
+      speed: 30, sizeChoice: ["Medium", "Small"],
+      features: [
+        ["Resourceful", "You gain Heroic Inspiration whenever you finish a Long Rest."],
+        ["Skillful", "Proficiency in one skill of your choice."],
+        ["Versatile", "One Origin feat of your choice (Skilled is recommended). Skilled: proficiency in any 3 skills or tools."]
+      ]
     },
-    "Rogue": {
-      hitDie: 8, saves: ["DEX", "INT"], skillCount: 4,
-      skillPool: ["Acrobatics", "Athletics", "Deception", "Insight", "Intimidation", "Investigation", "Perception", "Performance", "Persuasion", "Sleight of Hand", "Stealth"],
-      gear: ["Shortsword", "Shortbow", "2 Daggers", "Thieves' Tools", "Leather Armor", "Potion of Healing"]
+    "Orc": {
+      speed: 30,
+      features: [
+        ["Adrenaline Rush", "Dash as a Bonus Action; when you do, gain Temporary Hit Points equal to your Proficiency Bonus. Uses = PB per Short or Long Rest."],
+        ["Darkvision", "120 feet."],
+        ["Relentless Endurance", "When reduced to 0 HP but not killed outright, drop to 1 HP instead. Once per Long Rest."]
+      ]
     },
-    "Sorcerer": {
-      hitDie: 6, saves: ["CON", "CHA"], skillCount: 2,
-      skillPool: ["Arcana", "Deception", "Insight", "Intimidation", "Persuasion", "Religion"],
-      gear: ["Light Crossbow", "Arcane Focus", "2 Daggers", "Spells (Fire Bolt, Magic Missile, Burning Hands)", "Potion of Healing"]
-    },
-    "Warlock": {
-      hitDie: 8, saves: ["WIS", "CHA"], skillCount: 2,
-      skillPool: ["Arcana", "Deception", "History", "Intimidation", "Investigation", "Nature", "Religion"],
-      gear: ["Light Crossbow", "Leather Armor", "Arcane Focus", "Spells (Eldritch Blast, Hex, Armor of Agathys)", "Potion of Healing"]
-    },
-    "Wizard": {
-      hitDie: 6, saves: ["INT", "WIS"], skillCount: 2,
-      skillPool: ["Arcana", "History", "Insight", "Investigation", "Medicine", "Religion"],
-      gear: ["Quarterstaff", "Spellbook", "Arcane Focus", "Spells (Fire Bolt, Mage Hand, Magic Missile, Shield, Mage Armor)", "Potion of Healing"]
+    "Tiefling": {
+      speed: 30, sizeChoice: ["Medium", "Small"],
+      features: [
+        ["Darkvision", "60 feet."]
+      ],
+      subraces: {
+        "Abyssal": "Resistance to Poison damage. You know the Poison Spray cantrip.",
+        "Chthonic": "Resistance to Necrotic damage. You know the Chill Touch cantrip.",
+        "Infernal": "Resistance to Fire damage. You know the Fire Bolt cantrip."
+      }
     }
   };
 
+  // PHB 2024 Ch. 3 — Character Classes: primary ability, hit die, saves,
+  // skill choices, proficiencies, level-1 features, starting equipment A/B(/C).
+  const CLASSES = {
+    "Barbarian": {
+      primary: "Strength", hitDie: 12, saves: ["STR", "CON"],
+      skillCount: 2,
+      skillPool: ["Animal Handling", "Athletics", "Intimidation", "Nature", "Perception", "Survival"],
+      profs: "Simple & Martial weapons · Light & Medium armor + Shields",
+      l1features: [
+        ["Rage", "Bonus Action (no Heavy armor): Resistance to Bludgeoning/Piercing/Slashing, +2 damage on Strength attacks, Advantage on STR checks and saves. Can't concentrate or cast spells while raging; lasts until end of your next turn (extend by attacking, forcing a save, or Bonus Action). 2 uses per Short Rest."],
+        ["Unarmored Defense", "While wearing no armor: AC = 10 + DEX + CON modifiers. A Shield still counts."],
+        ["Weapon Mastery", "Use the mastery properties of two kinds of Simple or Martial Melee weapons (change one after each Long Rest). Gains more at higher levels."]
+      ],
+      equip: {
+        A: ["Greataxe", "4 Handaxes", "Explorer's Pack", "15 GP"],
+        B: ["75 GP"]
+      }
+    },
+    "Bard": {
+      primary: "Charisma", hitDie: 8, saves: ["DEX", "CHA"],
+      skillCount: 3,
+      skillPool: Object.keys(SKILLS),
+      profs: "Simple weapons · Light armor · Choose 3 Musical Instruments",
+      l1features: [
+        ["Bardic Inspiration (d6)", "Bonus Action: give an ally within 60 ft your d6; on a failed D20 Test they may add it. Uses = CHA modifier (min 1) per Long Rest. Die grows at levels 5/10/15."],
+        ["Spellcasting", "Charisma is your spellcasting ability. Know 2 cantrips (Dancing Lights and Vicious Mockery recommended). Prepare 4 level-1 spells to start (Charm Person, Color Spray, Dissonant Whispers, Healing Word recommended); list grows with level."]
+      ],
+      equip: {
+        A: ["Leather Armor", "2 Daggers", "Lute", "Entertainer's Pack", "19 GP"],
+        B: ["90 GP"]
+      }
+    },
+    "Cleric": {
+      primary: "Wisdom", hitDie: 8, saves: ["WIS", "CHA"],
+      skillCount: 2,
+      skillPool: ["History", "Insight", "Medicine", "Persuasion", "Religion"],
+      profs: "Simple weapons · Light & Medium armor + Shields",
+      l1features: [
+        ["Spellcasting", "Wisdom is your spellcasting ability; Holy Symbol works as a focus. Know 3 cantrips (Guidance, Sacred Flame, Thaumaturgy recommended). Prepare 4 level-1 spells to start (Bless, Cure Wounds, Guiding Bolt, Shield of Faith recommended); reprepare after each Long Rest."],
+        ["Divine Order", "Choose a sacred role: Protector — proficiency with Martial weapons and Heavy armor; or Thaumaturge — one extra cantrip plus a Wisdom-modifier bonus (min +1) to Intelligence (Arcana or Religion) checks."]
+      ],
+      equip: {
+        A: ["Chain Shirt", "Shield", "Mace", "Holy Symbol", "Priest's Pack", "7 GP"],
+        B: ["110 GP"]
+      }
+    },
+    "Druid": {
+      primary: "Wisdom", hitDie: 8, saves: ["INT", "WIS"],
+      skillCount: 2,
+      skillPool: ["Arcana", "Animal Handling", "Insight", "Medicine", "Nature", "Perception", "Religion", "Survival"],
+      profs: "Simple weapons · Light armor + Shields · Herbalism Kit",
+      l1features: [
+        ["Spellcasting", "Wisdom is your spellcasting ability; Druidic Focus works as a focus. Know 2 cantrips (Druidcraft and Produce Flame recommended). Prepare 4 level-1 spells to start (Animal Friendship, Cure Wounds, Faerie Fire, Thunderwave recommended); reprepare after each Long Rest."],
+        ["Druidic", "You know Druidic, the secret language of druids — and you have the Speak with Animals spell."]
+      ],
+      equip: {
+        A: ["Leather Armor", "Shield", "Sickle", "Quarterstaff (Druidic Focus)", "Explorer's Pack", "Herbalism Kit", "9 GP"],
+        B: ["50 GP"]
+      }
+    },
+    "Fighter": {
+      primary: "Strength or Dexterity", hitDie: 10, saves: ["STR", "CON"],
+      skillCount: 2,
+      skillPool: ["Acrobatics", "Animal Handling", "Athletics", "History", "Insight", "Intimidation", "Persuasion", "Perception", "Survival"],
+      profs: "Simple & Martial weapons · Light, Medium & Heavy armor + Shields",
+      l1features: [
+        ["Fighting Style (Feat)", "Gain a Fighting Style feat of your choice (see Feats) — Defense is recommended. Whenever you gain a Fighter level, you can replace it with a different Fighting Style feat."],
+        ["Second Wind", "Bonus Action: regain Hit Points equal to 1d10 + your Fighter level. Two uses; regain one after a Short Rest and all after a Long Rest. More uses at higher levels."],
+        ["Weapon Mastery", "Use the mastery properties of three kinds of Simple or Martial weapons (change one choice after each Long Rest). Gains more at higher levels."]
+      ],
+      equip: {
+        A: ["Chain Mail", "Greatsword", "Flail", "8 Javelins", "Dungeoneer's Pack", "4 GP"],
+        B: ["Studded Leather Armor", "Scimitar", "Shortsword", "Longbow", "20 Arrows", "Quiver", "Dungeoneer's Pack", "11 GP"],
+        C: ["155 GP"]
+      }
+    },
+    "Monk": {
+      primary: "Dexterity and Wisdom", hitDie: 8, saves: ["STR", "DEX"],
+      skillCount: 2,
+      skillPool: ["Acrobatics", "Athletics", "History", "Insight", "Religion", "Stealth"],
+      profs: "Simple weapons · Light Martial weapons · One Artisan's Tools or Musical Instrument type",
+      l1features: [
+        ["Martial Arts", "While unarmed or wielding only Monk weapons (Simple Melee, Light Martial Melee) with no armor/Shield: Bonus Action Unarmed Strike; roll 1d6 in place of normal damage for those attacks (die grows with level); use DEX instead of STR for their attack and damage rolls."],
+        ["Unarmored Defense", "While wearing no armor and wielding no Shield: AC = 10 + DEX + WIS modifiers."]
+      ],
+      equip: {
+        A: ["Spear", "5 Daggers", "Artisan's Tools or Musical Instrument of your choice", "Explorer's Pack", "11 GP"],
+        B: ["50 GP"]
+      }
+    },
+    "Paladin": {
+      primary: "Strength and Charisma", hitDie: 10, saves: ["WIS", "CHA"],
+      skillCount: 2,
+      skillPool: ["Athletics", "Insight", "Intimidation", "Medicine", "Persuasion", "Religion"],
+      profs: "Simple & Martial weapons · Light, Medium & Heavy armor + Shields",
+      l1features: [
+        ["Lay on Hands", "Pool of healing power equal to 5 × your Paladin level (replenishes after a Long Rest). Bonus Action: touch a creature and restore Hit Points from the pool. You can also expend 5 HP from the pool to remove the Poisoned condition."],
+        ["Spellcasting", "Charisma is your spellcasting ability; Holy Symbol works as a focus. To start, choose two level 1 Paladin spells — Heroism and Searing Smite are recommended. List grows with level; change one after each Long Rest."],
+        ["Weapon Mastery", "Use the mastery properties of two kinds of weapons you have proficiency in (change your choices after each Long Rest)."]
+      ],
+      equip: {
+        A: ["Chain Mail", "Shield", "Longsword", "6 Javelins", "Holy Symbol", "Priest's Pack", "9 GP"],
+        B: ["150 GP"]
+      }
+    },
+    "Ranger": {
+      primary: "Dexterity and Wisdom", hitDie: 10, saves: ["STR", "DEX"],
+      skillCount: 3,
+      skillPool: ["Animal Handling", "Athletics", "Insight", "Investigation", "Nature", "Perception", "Stealth", "Survival"],
+      profs: "Simple & Martial weapons · Light & Medium armor + Shields",
+      l1features: [
+        ["Spellcasting", "Wisdom is your spellcasting ability; Druidic Focus works as a focus. To start, choose two level 1 Ranger spells — Cure Wounds and Ensnaring Strike are recommended. List grows with level; change one after each Long Rest."],
+        ["Favored Enemy", "You always have the Hunter's Mark spell prepared. You can cast it twice without expending a spell slot; regain all expended uses after a Long Rest. More uses at higher levels."],
+        ["Weapon Mastery", "Use the mastery properties of two kinds of weapons you have proficiency in (change your choices after each Long Rest)."]
+      ],
+      equip: {
+        A: ["Studded Leather Armor", "Scimitar", "Shortsword", "Longbow", "20 Arrows", "Quiver", "Druidic Focus (sprig of mistletoe)", "Explorer's Pack", "7 GP"],
+        B: ["150 GP"]
+      }
+    },
+    "Rogue": {
+      primary: "Dexterity", hitDie: 8, saves: ["DEX", "INT"],
+      skillCount: 4,
+      skillPool: ["Acrobatics", "Athletics", "Deception", "Insight", "Intimidation", "Investigation", "Perception", "Persuasion", "Sleight of Hand", "Stealth"],
+      profs: "Simple weapons · Finesse or Light Martial weapons · Thieves' Tools",
+      l1features: [
+        ["Expertise", "Gain Expertise in two of your skill proficiencies — Sleight of Hand and Stealth are recommended if you have them. Gain two more at Rogue level 6."],
+        ["Sneak Attack", "Once per turn, deal an extra 1d6 damage to one creature you hit with a Finesse or Ranged weapon attack if you have Advantage on the roll — or if an ally within 5 ft of the target isn't Incapacitated and you don't have Disadvantage. Die grows with level."],
+        ["Thieves' Cant", "You know Thieves' Cant, a secret language, plus one other language of your choice."],
+        ["Weapon Mastery", "Use the mastery properties of two kinds of weapons you have proficiency in (change your choices after each Long Rest)."]
+      ],
+      equip: {
+        A: ["Leather Armor", "2 Daggers", "Shortsword", "Shortbow", "20 Arrows", "Quiver", "Thieves' Tools", "Burglar's Pack", "8 GP"],
+        B: ["100 GP"]
+      }
+    },
+    "Sorcerer": {
+      primary: "Charisma", hitDie: 6, saves: ["CON", "CHA"],
+      skillCount: 2,
+      skillPool: ["Arcana", "Deception", "Insight", "Intimidation", "Persuasion", "Religion"],
+      profs: "Simple weapons · No armor",
+      l1features: [
+        ["Spellcasting", "Charisma is your spellcasting ability; Arcane Focus works as a focus. Know four cantrips — Light, Prestidigitation, Shocking Grasp, and Sorcerous Burst are recommended (swap one after each level). To start, choose two level 1 spells — Burning Hands and Detect Magic are recommended."],
+        ["Innate Sorcery", "Bonus Action: for 1 minute your spell save DC increases by 1 and you have Advantage on the attack rolls of your spells. Two uses; regain all after a Long Rest."]
+      ],
+      equip: {
+        A: ["Spear", "2 Daggers", "Arcane Focus (crystal)", "Dungeoneer's Pack", "28 GP"],
+        B: ["50 GP"]
+      }
+    },
+    "Warlock": {
+      primary: "Charisma", hitDie: 8, saves: ["WIS", "CHA"],
+      skillCount: 2,
+      skillPool: ["Arcana", "Deception", "History", "Intimidation", "Investigation", "Nature", "Religion"],
+      profs: "Simple weapons · Light armor",
+      l1features: [
+        ["Eldritch Invocations", "You have unearthed Eldritch Invocations — pieces of forbidden knowledge that imbue you with an abiding magical ability. Gain one invocation of your choice at level 1 (such as Pact of the Tome). Whenever you gain a Warlock level, you can replace one; more invocations come at higher levels."],
+        ["Pact Magic", "Charisma is your spellcasting ability. Know two cantrips — Eldritch Blast and Prestidigitation are recommended (swap one after each level). To start, choose two level 1 spells — Charm Person and Hex are recommended. Your Pact Magic slots all share the same level and regenerate when you finish a Short or Long Rest."]
+      ],
+      equip: {
+        A: ["Leather Armor", "Sickle", "2 Daggers", "Arcane Focus (orb)", "Book (occult lore)", "Scholar's Pack", "15 GP"],
+        B: ["100 GP"]
+      }
+    },
+    "Wizard": {
+      primary: "Intelligence", hitDie: 6, saves: ["INT", "WIS"],
+      skillCount: 2,
+      skillPool: ["Arcana", "History", "Insight", "Investigation", "Medicine", "Nature", "Religion"],
+      profs: "Simple weapons · No armor",
+      l1features: [
+        ["Spellcasting", "Intelligence is your spellcasting ability; Arcane Focus works as a focus. Know three cantrips — Light, Mage Hand, and Ray of Frost are recommended (swap one after each Long Rest). Your spellbook starts with six level 1 Wizard spells — Detect Magic, Feather Fall, Mage Armor, Magic Missile, Sleep, and Thunderwave are recommended; add two more whenever you gain a Wizard level."],
+        ["Ritual Adept", "You can cast any spell in your spellbook as a Ritual if it has the Ritual tag. You needn't have it prepared, but you must read from the book to do so."],
+        ["Arcane Recovery", "When you finish a Short Rest, you can recover expended Wizard spell slots whose combined level equals no more than half your Wizard level (rounded up), none of them level 6+. Once used, not again until a Long Rest."]
+      ],
+      equip: {
+        A: ["2 Daggers", "Arcane Focus (Quarterstaff)", "Robe", "Spellbook", "Scholar's Pack", "5 GP"],
+        B: ["55 GP"]
+      }
+    }
+  };
+
+  // PHB 2024 Ch. 3 — Backgrounds (16). Each grants an Origin feat, two
+  // skill proficiencies, a tool proficiency, and starting equipment A/B.
   const BACKGROUNDS = {
-    "Soldier": { skills: ["Athletics", "Intimidation"], feature: "Military Rank & insignia" },
-    "Criminal": { skills: ["Deception", "Stealth"], feature: "Criminal Contact & crowbar" },
-    "Folk Hero": { skills: ["Animal Handling", "Survival"], feature: "Rustic Hospitality" },
-    "Sage": { skills: ["Arcana", "History"], feature: "Researcher & lore letters" },
-    "Acolyte": { skills: ["Insight", "Religion"], feature: "Shelter of the Faithful" },
-    "Noble": { skills: ["History", "Persuasion"], feature: "Position of Privilege & signet ring" },
-    "Outlander": { skills: ["Athletics", "Survival"], feature: "Wanderer (map & foraging memory)" },
-    "Urchin": { skills: ["Sleight of Hand", "Stealth"], feature: "City Secrets & pet mouse" }
+    "Acolyte": {
+      suggested: ["Intelligence", "Wisdom", "Charisma"],
+      featName: "Magic Initiate (Cleric)",
+      featText: "Learn two Cleric cantrips and one level 1 Cleric spell. The level 1 spell is always prepared — cast it once without a slot (regain after a Long Rest) or with slots; change your choices when you gain levels. INT, WIS, or CHA is your spellcasting ability for these spells.",
+      skills: ["Insight", "Religion"],
+      toolProficiency: "Calligrapher's Supplies",
+      equip: { A: ["Calligrapher's Supplies", "Book (prayers)", "Holy Symbol", "Parchment (10 sheets)", "Robe", "8 GP"], B: ["50 GP"] }
+    },
+    "Artisan": {
+      suggested: ["Strength", "Dexterity", "Intelligence"],
+      featName: "Crafter",
+      featText: "Proficiency with three Artisan's Tools of your choice (Fast Crafting table). 20% discount on nonmagical items. After a Long Rest, craft one piece of gear from the Fast Crafting table — it lasts until your next Long Rest.",
+      skills: ["Investigation", "Persuasion"],
+      toolProficiency: "One kind of Artisan's Tools",
+      equip: { A: ["Artisan's Tools (same as above)", "2 Pouches", "Traveler's Clothes", "32 GP"], B: ["50 GP"] }
+    },
+    "Charlatan": {
+      suggested: ["Dexterity", "Constitution", "Charisma"],
+      featName: "Skilled",
+      featText: "Gain proficiency in any combination of three skills or tools of your choice. Repeatable.",
+      skills: ["Deception", "Sleight of Hand"],
+      toolProficiency: "Forgery Kit",
+      equip: { A: ["Forgery Kit", "Costume", "Fine Clothes", "15 GP"], B: ["50 GP"] }
+    },
+    "Criminal": {
+      suggested: ["Dexterity", "Constitution", "Intelligence"],
+      featName: "Alert",
+      featText: "Add your Proficiency Bonus to Initiative rolls. Immediately after rolling Initiative, you can swap your Initiative with one willing ally's (neither Incapacitated).",
+      skills: ["Sleight of Hand", "Stealth"],
+      toolProficiency: "Thieves' Tools",
+      equip: { A: ["2 Daggers", "Thieves' Tools", "Crowbar", "2 Pouches", "Traveler's Clothes", "16 GP"], B: ["50 GP"] }
+    },
+    "Entertainer": {
+      suggested: ["Strength", "Dexterity", "Charisma"],
+      featName: "Musician",
+      featText: "Proficiency with three Musical Instruments of your choice. As you finish a Short or Long Rest, play an instrument to give Heroic Inspiration to allies who hear the song — number of allies equals your Proficiency Bonus.",
+      skills: ["Acrobatics", "Performance"],
+      toolProficiency: "One kind of Musical Instrument",
+      equip: { A: ["Musical Instrument (same as above)", "2 Costumes", "Mirror", "Perfume", "Traveler's Clothes", "11 GP"], B: ["50 GP"] }
+    },
+    "Farmer": {
+      suggested: ["Strength", "Constitution", "Wisdom"],
+      featName: "Tough",
+      featText: "Your Hit Point maximum increases by twice your character level. Whenever you gain a level thereafter, it increases by an additional 2.",
+      skills: ["Animal Handling", "Nature"],
+      toolProficiency: "Carpenter's Tools",
+      equip: { A: ["Sickle", "Carpenter's Tools", "Healer's Kit", "Iron Pot", "Shovel", "Traveler's Clothes", "30 GP"], B: ["50 GP"] }
+    },
+    "Guard": {
+      suggested: ["Strength", "Intelligence", "Wisdom"],
+      featName: "Alert",
+      featText: "Add your Proficiency Bonus to Initiative rolls. Immediately after rolling Initiative, you can swap your Initiative with one willing ally's (neither Incapacitated).",
+      skills: ["Athletics", "Perception"],
+      toolProficiency: "One kind of Gaming Set",
+      equip: { A: ["Spear", "Light Crossbow", "20 Bolts", "Gaming Set (same as above)", "Hooded Lantern", "Manacles", "Quiver", "Traveler's Clothes", "12 GP"], B: ["50 GP"] }
+    },
+    "Guide": {
+      suggested: ["Dexterity", "Constitution", "Wisdom"],
+      featName: "Magic Initiate (Druid)",
+      featText: "Learn two Druid cantrips and one level 1 Druid spell. The level 1 spell is always prepared — cast it once without a slot (regain after a Long Rest) or with slots; change your choices when you gain levels. INT, WIS, or CHA is your spellcasting ability for these spells.",
+      skills: ["Stealth", "Survival"],
+      toolProficiency: "Cartographer's Tools",
+      equip: { A: ["Shortbow", "20 Arrows", "Cartographer's Tools", "Bedroll", "Quiver", "Tent", "Traveler's Clothes", "3 GP"], B: ["50 GP"] }
+    },
+    "Hermit": {
+      suggested: ["Constitution", "Wisdom", "Charisma"],
+      featName: "Healer",
+      featText: "Battle Medic: with a Healer's Kit, expend one use as a Utilize action to tend a creature within 5 feet — it expends one of its Hit Point Dice and you roll that die; it regains HP equal to the roll plus your Proficiency Bonus. Healing Rerolls: when rolling dice for healing (spells or this benefit), reroll any 1 and use the new roll.",
+      skills: ["Medicine", "Religion"],
+      toolProficiency: "Herbalism Kit",
+      equip: { A: ["Quarterstaff", "Herbalism Kit", "Bedroll", "Book (philosophy)", "Lamp", "Oil (3 flasks)", "Traveler's Clothes", "16 GP"], B: ["50 GP"] }
+    },
+    "Knight": {
+      suggested: ["Strength", "Constitution", "Charisma"],
+      featName: "Skilled",
+      featText: "Gain proficiency in any combination of three skills or tools of your choice. Repeatable.",
+      skills: ["Athletics", "Intimidation"],
+      toolProficiency: "One kind of Gaming Set",
+      equip: { A: ["Gaming Set (same as above)", "Light Armor", "Shield", "Longsword", "Traveler's Clothes", "12 GP"], B: ["50 GP"] }
+    },
+    "Noble": {
+      suggested: ["Strength", "Intelligence", "Charisma"],
+      featName: "Skilled",
+      featText: "Gain proficiency in any combination of three skills or tools of your choice. Repeatable.",
+      skills: ["History", "Persuasion"],
+      toolProficiency: "One kind of Gaming Set",
+      equip: { A: ["Gaming Set (same as above)", "Fine Clothes", "Perfume", "29 GP"], B: ["50 GP"] }
+    },
+    "Sage": {
+      suggested: ["Constitution", "Intelligence", "Wisdom"],
+      featName: "Magic Initiate (Wizard)",
+      featText: "Learn two Wizard cantrips and one level 1 Wizard spell. The level 1 spell is always prepared — cast it once without a slot (regain after a Long Rest) or with slots; change your choices when you gain levels. INT, WIS, or CHA is your spellcasting ability for these spells.",
+      skills: ["Arcana", "History"],
+      toolProficiency: "Calligrapher's Supplies",
+      equip: { A: ["Quarterstaff", "Calligrapher's Supplies", "Book (history)", "Parchment (8 sheets)", "Robe", "8 GP"], B: ["50 GP"] }
+    },
+    "Sailor": {
+      suggested: ["Strength", "Dexterity", "Wisdom"],
+      featName: "Tavern Brawler",
+      featText: "Enhanced Unarmed Strike: on a hit, deal 1d4 + STR modifier bludgeoning instead of normal unarmed damage. Damage Rerolls: reroll any 1 rolled for unarmed strike damage (must use the new roll). Improvised Weaponry: proficiency with improvised weapons. Push: when you hit with an Unarmed Strike as part of the Attack action, push the target 5 feet — once per turn.",
+      skills: ["Acrobatics", "Perception"],
+      toolProficiency: "Navigator's Tools",
+      equip: { A: ["Dagger", "Navigator's Tools", "Rope (50 ft.)", "Traveler's Clothes", "20 GP"], B: ["50 GP"] }
+    },
+    "Scribe": {
+      suggested: ["Dexterity", "Intelligence", "Wisdom"],
+      featName: "Skilled",
+      featText: "Gain proficiency in any combination of three skills or tools of your choice. Repeatable.",
+      skills: ["Investigation", "Perception"],
+      toolProficiency: "Calligrapher's Supplies",
+      equip: { A: ["Calligrapher's Supplies", "Fine Clothes", "Lamp", "Oil (3 flasks)", "Parchment (12 sheets)", "23 GP"], B: ["50 GP"] }
+    },
+    "Soldier": {
+      suggested: ["Strength", "Dexterity", "Constitution"],
+      featName: "Savage Attacker",
+      featText: "Once per turn, when you hit a target with a weapon attack, roll the weapon's damage dice twice and use either result.",
+      skills: ["Athletics", "Intimidation"],
+      toolProficiency: "One kind of Gaming Set",
+      equip: { A: ["Spear", "Shortbow", "20 Arrows", "Gaming Set (same as above)", "Healer's Kit", "Quiver", "Traveler's Clothes", "14 GP"], B: ["50 GP"] }
+    },
+    "Wayfarer": {
+      suggested: ["Dexterity", "Wisdom", "Charisma"],
+      featName: "Lucky",
+      featText: "You have Luck Points equal to your Proficiency Bonus (regain after a Long Rest). Spend 1 to gain Advantage on one of your d20 tests, or impose Disadvantage on an attack roll made against you.",
+      skills: ["Insight", "Stealth"],
+      toolProficiency: "Thieves' Tools",
+      equip: { A: ["2 Daggers", "Thieves' Tools", "Gaming Set (any)", "Bedroll", "2 Pouches", "Traveler's Clothes", "16 GP"], B: ["50 GP"] }
+    }
   };
 
   const RACE_NAMES = {
@@ -1149,11 +1600,11 @@
       first: ["Aelar", "Bram", "Darian", "Elara", "Garrick", "Helena", "Kaelen", "Lyra", "Merek", "Rowan", "Sera", "Talia"],
       last: ["Ashford", "Blackwood", "Crest", "Dorn", "Fairwind", "Hawke", "Mercer", "Storm", "Thorne", "Vane"]
     },
-    "Elf (High/Wood)": {
+    "Elf": {
       first: ["Adran", "Aelar", "Aramil", "Caelynn", "Enna", "Galinndan", "Keyleth", "Lia", "Quarion", "Sariel", "Theren", "Valanthe"],
       last: ["Amastacia", "Galanodel", "Holimion", "Liadon", "Meliamne", "Naïlo", "Siannodel", "Xiloscient"]
     },
-    "Dwarf (Mountain/Hill)": {
+    "Dwarf": {
       first: ["Adrik", "Baern", "Barendd", "Dagnal", "Eberk", "Falkrunn", "Helja", "Kildrak", "Mardred", "Orsik", "Torgga", "Vondal"],
       last: ["Balderk", "Dankil", "Frostbeard", "Gorunn", "Holderhek", "Ironfist", "Loderr", "Rumnaheim", "Torunn"]
     },
@@ -1169,17 +1620,21 @@
       first: ["Alston", "Bimpnottin", "Boddynock", "Breena", "Dimble", "Ellyjobell", "Fonkin", "Nissa", "Oda", "Sindri", "Warryn", "Zook"],
       last: ["Beren", "Daergel", "Folkor", "Garrick", "Nackle", "Murnig", "Ningel", "Raulnor", "Scheppen", "Timbers"]
     },
-    "Half-Elf": {
-      first: ["Aeliana", "Caelum", "Corvus", "Elowen", "Faelar", "Kael", "Lirael", "Mirelle", "Sylvar", "Thalia", "Vaelen"],
-      last: ["Amakir", "Brightwood", "Duskwalker", "Galanodel", "Silverleaf", "Starbreeze", "Windrunner"]
-    },
-    "Half-Orc": {
+    "Orc": {
       first: ["Dench", "Feng", "Gell", "Henk", "Holg", "Imsh", "Keth", "Lleyana", "Mhurren", "Neega", "Ront", "Shautha", "Vola"],
       last: ["Bloodtusk", "Doomhammer", "Ironjaw", "Redfang", "Skullcleaver", "Stonefist", "Wolfborn"]
     },
     "Tiefling": {
       first: ["Akmenos", "Amnon", "Barakas", "Damakos", "Kallista", "Lerissa", "Makaria", "Mordai", "Nemeia", "Orianna", "Therai"],
       last: ["Carrion", "Creed", "Despair", "Excellence", "Fear", "Glory", "Hope", "Ideal", "Reverence", "Sorrow", "Torment"]
+    },
+    "Aasimar": {
+      first: ["Ambriel", "Celestine", "Dorian", "Elysian", "Gabriel", "Isolde", "Lucien", "Mirabel", "Seraphel", "Thalia", "Valerius", "Zephyrine"],
+      last: ["Brightdawn", "Celestia", "Dawnbringer", "Luminara", "Radiant", "Starfall", "Sunspire"]
+    },
+    "Goliath": {
+      first: ["Aldar", "Brakka", "Durnok", "Elandra", "Fenrik", "Gorim", "Haldur", "Kessa", "Mordun", "Ragna", "Torvald", "Ulfhild"],
+      last: ["Boulderfist", "Cliffborn", "Graniteheart", "Mountainmaw", "Stonehide", "Thunderhorn", "Windscar"]
     }
   };
 
@@ -1190,6 +1645,11 @@
   const player = {
     name: "Aelar",
     race: "Human",
+    subrace: null,
+    sizeChoice: "Medium",
+    elfKeenSkill: null,
+    humanSkill: null,
+    chosenEquipmentOption: "A",
     className: "Fighter",
     background: "Soldier",
     alignment: "Neutral Good",
@@ -1207,16 +1667,16 @@
     _gearClassLoaded: null,
 
     getFinalStat(stat) {
-      const base = this.baseStats[stat] ?? 10;
-      const racial = RACES[this.race]?.bonuses[stat] ?? 0;
-      return base + racial;
+      // PHB 2024: no fixed species stat bonuses — final score is the base score.
+      return this.baseStats[stat] ?? 10;
     },
     getMod(stat) {
       return Math.floor((this.getFinalStat(stat) - 10) / 2);
     },
     getAllProficientSkills() {
       const bgSkills = BACKGROUNDS[this.background]?.skills ?? [];
-      return Array.from(new Set([...bgSkills, ...this.chosenSkills]));
+      const speciesExtras = [this.elfKeenSkill, this.humanSkill].filter(Boolean);
+      return Array.from(new Set([...bgSkills, ...speciesExtras, ...this.chosenSkills]));
     },
     isSkillProficient(skillName) {
       if (!skillName) return false;
@@ -1267,12 +1727,17 @@
       const cls = CLASSES[this.className];
       const conMod = this.getMod("CON");
       const prevMax = this.maxHp;
-      this.maxHp = Math.max(1, cls.hitDie + conMod);
-      if (resetGear || this._gearClassLoaded !== this.className) {
-        this.inventory = [...cls.gear];
+      let hpBonus = 0;
+      if (this.race === "Dwarf") hpBonus += this.level; // Dwarven Toughness: +1 HP per level
+      if (BACKGROUNDS[this.background]?.featName === "Tough") hpBonus += 2 * this.level; // Origin feat
+      this.maxHp = Math.max(1, cls.hitDie + conMod + hpBonus);
+      const optKey = cls.equip?.[this.chosenEquipmentOption] ? this.chosenEquipmentOption : "A";
+      const gearKey = `${this.className}|${optKey}`;
+      if (resetGear || this._gearClassLoaded !== gearKey) {
+        this.inventory = [...cls.equip[optKey]];
         this.customItemTypes = {};
         this.autoEquipDefaults();
-        this._gearClassLoaded = this.className;
+        this._gearClassLoaded = gearKey;
         this.hp = this.maxHp;
       } else if (this.hp === prevMax || this.hp > this.maxHp) {
         this.hp = this.maxHp;
@@ -1591,7 +2056,10 @@
   exportBtn.onclick = () => {
     const saveData = {
       player: {
-        name: player.name, race: player.race, className: player.className,
+        name: player.name, race: player.race, subrace: player.subrace, sizeChoice: player.sizeChoice,
+        elfKeenSkill: player.elfKeenSkill, humanSkill: player.humanSkill,
+        chosenEquipmentOption: player.chosenEquipmentOption,
+        className: player.className,
         background: player.background, alignment: player.alignment, dmgTone: player.dmgTone,
         level: player.level, baseStats: player.baseStats, chosenSkills: Array.from(player.chosenSkills),
         hp: player.hp, maxHp: player.maxHp, ac: player.ac,
@@ -1624,17 +2092,25 @@
         player.race = RACES[saved.race] ? saved.race : "Human";
         player.className = CLASSES[saved.className] ? saved.className : "Fighter";
         player.background = BACKGROUNDS[saved.background] ? saved.background : "Soldier";
+        const _subraces0 = RACES[player.race]?.subraces || {};
+        player.subrace = _subraces0[saved.subrace] ? saved.subrace : null;
+        player.sizeChoice = saved.sizeChoice || "Medium";
+        player.elfKeenSkill = (player.race === "Elf" && ["Insight", "Perception", "Survival"].includes(saved.elfKeenSkill)) ? saved.elfKeenSkill : null;
+        player.humanSkill = (player.race === "Human" && SKILLS[saved.humanSkill]) ? saved.humanSkill : null;
+        player.chosenEquipmentOption = saved.chosenEquipmentOption || "A";
         player.alignment = saved.alignment || "Neutral Good";
         player.dmgTone = saved.dmgTone || "Heroic Fantasy";
         player.level = saved.level || 1;
         if (saved.baseStats) player.baseStats = { ...saved.baseStats };
         player.chosenSkills = new Set(saved.chosenSkills || []);
-        player._gearClassLoaded = player.className;
+        const _cls0 = CLASSES[player.className];
+        const _opt0 = _cls0.equip?.[player.chosenEquipmentOption] ? player.chosenEquipmentOption : "A";
+        player._gearClassLoaded = `${player.className}|${_opt0}`;
 
         if (Array.isArray(saved.inventory)) {
           player.inventory = [...saved.inventory];
         } else {
-          player.inventory = [...CLASSES[player.className].gear];
+          player.inventory = [...CLASSES[player.className].equip[_opt0]];
         }
         player.customItemTypes = saved.customItemTypes ? { ...saved.customItemTypes } : {};
         if (saved.equipped) {
@@ -1733,7 +2209,6 @@
     STATS.forEach((stat, idx) => {
       const box = document.createElement("div");
       box.className = "stat-box";
-      const racial = RACES[player.race]?.bonuses[stat] ?? 0;
       const finalVal = player.getFinalStat(stat);
       const mod = player.getMod(stat);
       const modStr = mod >= 0 ? `+${mod}` : `${mod}`;
@@ -1758,7 +2233,7 @@
       }
 
       box.innerHTML = `
-        <div class="stat-name">${stat} ${racial ? `(+${racial})` : ""}</div>
+        <div class="stat-name">${stat}</div>
         ${controlsHtml}
         <div class="stat-final">Total: ${finalVal} (${modStr})</div>
       `;
@@ -1850,6 +2325,103 @@
     updateSkillStates();
   }
 
+  // ---- PHB 2024 wizard preview renderers (species / background / gear) ----
+  function featCardHtml(name, text) {
+    return `<div class="feat-card"><h4>${name}</h4><div>${text}</div></div>`;
+  }
+
+  function renderRacePreview() {
+    const race = RACES[player.race];
+    const cls = CLASSES[player.className];
+    let html = "";
+
+    if (race.features?.length) {
+      html += `<ul class="feat-list">` + race.features.map(([n, t]) => `<li><strong>${n}.</strong> ${t}</li>`).join("") + `</ul>`;
+    }
+    if (race.note) html += `<div class="info-text" style="margin-top:6px">${race.note}</div>`;
+
+    if (race.subraces) {
+      const label = player.race === "Dragonborn" ? "Draconic Ancestor" : player.race === "Goliath" ? "Giant Ancestry" : "Lineage";
+      html += `<div class="field-label" style="margin-top:8px">Choose your ${label}:</div>
+        <div class="chip-row">` + Object.keys(race.subraces).map(n =>
+          `<button type="button" class="chip${player.subrace === n ? " selected" : ""}" data-subrace="${n}">${n}</button>`).join("") + `</div>`;
+      if (player.subrace && race.subraces[player.subrace]) html += featCardHtml(player.subrace, race.subraces[player.subrace]);
+    }
+
+    if (race.sizeChoice) {
+      html += `<div class="field-label" style="margin-top:8px">Choose your size:</div>
+        <div class="chip-row">` + race.sizeChoice.map(s =>
+          `<button type="button" class="chip${player.sizeChoice === s ? " selected" : ""}" data-sizechoice="${s}">${s}</button>`).join("") + `</div>`;
+    }
+
+    if (player.race === "Elf") {
+      html += `<div class="field-label" style="margin-top:8px">Keen Senses — choose one skill:</div>
+        <div class="chip-row">` + ["Insight", "Perception", "Survival"].map(s =>
+          `<button type="button" class="chip${player.elfKeenSkill === s ? " selected" : ""}" data-keenskill="${s}">${s}</button>`).join("") + `</div>`;
+    }
+
+    if (player.race === "Human") {
+      html += `<div class="field-label" style="margin-top:8px">Skillful — choose one extra skill:</div>
+        <select id="human-skill-select">` + Object.keys(SKILLS).map(s =>
+          `<option value="${s}"${player.humanSkill === s ? " selected" : ""}>${s} (${SKILLS[s]})</option>`).join("") + `</select>`;
+    }
+
+    html += `<div class="feat-card" style="margin-top:8px"><h4>${player.className} (Hit Die d${cls.hitDie})</h4>
+      <ul class="feat-list">
+        <li><strong>Primary ability:</strong> ${cls.primary}</li>
+        <li><strong>Saving throws:</strong> ${cls.saves.join(" & ")}</li>
+        <li><strong>Proficiencies:</strong> ${cls.profs}</li>
+        <li><strong>Skills:</strong> choose ${cls.skillCount} — ${cls.skillPool.join(", ")}</li>
+      </ul></div>`;
+
+    const box = document.getElementById("race-class-preview");
+    box.innerHTML = html;
+    box.querySelectorAll("[data-subrace]").forEach(b => b.addEventListener("click", () => { player.subrace = b.getAttribute("data-subrace"); refreshBuilderUI(); }));
+    box.querySelectorAll("[data-sizechoice]").forEach(b => b.addEventListener("click", () => { player.sizeChoice = b.getAttribute("data-sizechoice"); refreshBuilderUI(); }));
+    box.querySelectorAll("[data-keenskill]").forEach(b => b.addEventListener("click", () => { player.elfKeenSkill = b.getAttribute("data-keenskill"); refreshBuilderUI(); }));
+    const hs = document.getElementById("human-skill-select");
+    if (hs) hs.addEventListener("change", () => { player.humanSkill = hs.value || null; refreshBuilderUI(); });
+  }
+
+  function renderBgPreview() {
+    const bg = BACKGROUNDS[player.background];
+    let html = `<div class="suggest-row"><strong>Suggested abilities:</strong><span>raise ${bg.suggested.join(", ")} when generating scores</span></div>`;
+    html += featCardHtml(`${player.background} — Origin Feat: ${bg.featName}`, bg.featText);
+    html += `<ul class="feat-list" style="margin-top:6px">
+      <li><strong>Skills:</strong> ${bg.skills.join(" and ")}</li>
+      <li><strong>Tool proficiency:</strong> ${bg.toolProficiency}</li>
+    </ul>`;
+    document.getElementById("bg-preview").innerHTML = html;
+  }
+
+  function renderGearPreview() {
+    const cls = CLASSES[player.className];
+    let html = "";
+    if (cls.l1features?.length) {
+      html += `<div class="field-label" style="margin-top:4px">Level 1 ${player.className} Features:</div>`;
+      cls.l1features.forEach(([n, t]) => { html += featCardHtml(n, t); });
+    }
+
+    const optKeys = Object.keys(cls.equip || {});
+    if (optKeys.length > 0) {
+      html += `<div class="field-label" style="margin-top:8px">Starting Equipment — choose an option:</div>`;
+      optKeys.forEach(k => {
+        html += `<button type="button" class="equip-opt-btn${player.chosenEquipmentOption === k ? " selected" : ""}" data-equipopt="${k}">
+          <strong>Option ${k}</strong>${cls.equip[k].join(", ")}</button>`;
+      });
+    }
+
+    html += `<div class="info-text" style="margin-top:6px"><strong>Your starting gear:</strong> ${player.inventory.join(", ")}</div>`;
+
+    const box = document.getElementById("gear-preview");
+    box.innerHTML = html;
+    box.querySelectorAll("[data-equipopt]").forEach(b => b.addEventListener("click", () => {
+      player.chosenEquipmentOption = b.getAttribute("data-equipopt");
+      player.recalculate(true);
+      refreshBuilderUI();
+    }));
+  }
+
   function refreshBuilderUI() {
     player.name = charNameInput.value.trim() || "Adventurer";
     player.race = raceSelect.value;
@@ -1857,27 +2429,28 @@
     player.background = bgSelect.value;
     player.alignment = alignSelect.value;
     player.dmgTone = dmgToneSelect.value;
+
+    // Normalize PHB 2024 choices when species/class change.
+    const raceDef = RACES[player.race];
+    if (raceDef?.subraces && !raceDef.subraces[player.subrace]) player.subrace = null;
+    if (!raceDef?.sizeChoice) player.sizeChoice = "Medium";
+    if (player.race !== "Elf") player.elfKeenSkill = null;
+    if (player.race !== "Human") player.humanSkill = null;
+    const clsDef = CLASSES[player.className];
+    if (!clsDef.equip?.[player.chosenEquipmentOption]) player.chosenEquipmentOption = "A";
+
     player.recalculate(false);
 
-    const cls = CLASSES[player.className];
-    const race = RACES[player.race];
-    const bg = BACKGROUNDS[player.background];
-
-    document.getElementById("race-class-preview").innerHTML =
-      `<strong>${player.race}:</strong> ${race.traits}<br><strong>${player.className}:</strong> Hit Die d${cls.hitDie}, Saves: ${cls.saves.join(" & ")}`;
-
-    document.getElementById("bg-preview").innerHTML =
-      `<strong>${player.background} Bonus Skills:</strong> ${bg.skills.join(", ")} | <strong>Feature:</strong> ${bg.feature}`;
-
+    renderRacePreview();
+    renderBgPreview();
     renderStatsGrid();
 
+    const cls = CLASSES[player.className];
     document.getElementById("derived-combat-preview").innerHTML =
       `<strong>Level 1 Derived Stats:</strong> Max HP <strong>${player.maxHp}</strong> (d${cls.hitDie} + CON) · Armor Class <strong>${player.ac}</strong> · Proficiency Bonus <strong>+2</strong>`;
 
     renderSkillGrid();
-
-    document.getElementById("gear-preview").innerHTML =
-      `<strong>Starting PHB Equipment:</strong> ${player.inventory.join(", ")}`;
+    renderGearPreview();
 
     updateHud();
   }
@@ -1893,7 +2466,7 @@
     document.getElementById("ac-pill").textContent = `AC ${player.ac}`;
 
     document.getElementById("sheet-identity").innerHTML =
-      `<strong>Identity:</strong> ${player.name}, ${player.alignment} ${player.race} ${player.className} (${player.background}) · <strong>DMG Tone:</strong> ${player.dmgTone}`;
+      `<strong>Identity:</strong> ${player.name}, ${player.alignment} ${player.race}${player.subrace ? ` (${player.subrace})` : ""} ${player.className} (${player.background}) · <strong>DMG Tone:</strong> ${player.dmgTone}`;
 
     const statLine = STATS.map(s => {
       const m = player.getMod(s);
@@ -1913,7 +2486,7 @@
     return `You are an expert Dungeons & Dragons 5e Dungeon Master running a "${player.dmgTone}" campaign following the Dungeon Master's Guide.
 THE PLAYER CHARACTER:
 - Name: ${player.name}
-- Sheet: Level 1 ${player.alignment} ${player.race} ${player.className} (${player.background})
+- Sheet: Level 1 ${player.alignment} ${player.race}${player.subrace ? ` (${player.subrace})` : ""} ${player.className} (${player.background})
 - CURRENTLY EQUIPPED: ${player.equippedSummary()}
 - FULL INVENTORY (DO NOT INVENT WEAPONS OR ITEMS): ${player.inventory.join(", ")}
 - HP: ${player.hp}/${player.maxHp} | AC: ${player.ac}
