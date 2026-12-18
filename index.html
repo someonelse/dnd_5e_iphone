@@ -2423,7 +2423,102 @@
     }));
   }
 
+  // --- Mid-run Creator edits: confirm before the change takes effect -----------------
+  // The opening scene (message #1) is written from these identity fields, so if any of
+  // them changes while a run is active we ask first. Confirm = full New Run reset with a
+  // fresh opening; Cancel = revert the Creator panel to its previous values.
+  let _applyingRevert = false;
+  let _editSession = null;       // { snap } — pre-edit state captured when an unconfirmed edit began (cancel restores it)
+  let _creatorNameTimer = null;  // debounce so name typing doesn't confirm per keystroke
+  let _committedName = player.name; // last confirmed sheet name — revert target for name typing
+
+  function identitySig() {
+    return [player.name, player.alignment, player.race, player.subrace || "", player.className, player.background, player.dmgTone].join("|");
+  }
+
+  function identitySigNoName() {
+    return [player.alignment, player.race, player.subrace || "", player.className, player.background, player.dmgTone].join("|");
+  }
+
+  function capturePreEditSnap() {
+    // Must be called BEFORE the sync block. UI controls may already hold NEW values
+    // (change/input events fire after .value updates), so read pre-edit state from
+    // player + committed name instead.
+    return {
+      name: _committedName,
+      race: player.race,
+      class: player.className,
+      bg: player.background,
+      align: player.alignment,
+      tone: player.dmgTone,
+      subrace: player.subrace || null,
+    };
+  }
+
+  function applyCreatorSnapshot(snap) {
+    _applyingRevert = true;
+    try {
+      charNameInput.value = snap.name;
+      raceSelect.value = snap.race;
+      classSelect.value = snap.class;
+      bgSelect.value = snap.bg;
+      alignSelect.value = snap.align;
+      dmgToneSelect.value = snap.tone;
+      player.subrace = snap.subrace;
+      refreshBuilderUI(); // re-syncs the sheet from the restored panel and repaints everything
+    } finally {
+      _applyingRevert = false;
+    }
+  }
+
+  function maybeConfirmCreatorChange(prevSig, prevSigNoName, preSnap) {
+    if (_applyingRevert || storyHistory.length === 0) return; // no run yet — edits are free
+    const newSig = identitySig();
+    if (newSig === prevSig) return; // no actual change — the speculative snapshot is discarded
+
+    if (_editSession === null) _editSession = { snap: preSnap }; // keep the FIRST snapshot of this burst
+
+    const nameOnly = identitySigNoName() === prevSigNoName;
+    if (nameOnly) {
+      // Name typing: wait for a pause so one dialog covers the whole edit.
+      clearTimeout(_creatorNameTimer);
+      _creatorNameTimer = setTimeout(() => {
+        _creatorNameTimer = null;
+        const session = _editSession;
+        _editSession = null;
+        if (storyHistory.length > 0 && identitySig() !== prevSigOf(session.snap)) confirmCreatorChange(session.snap);
+      }, 1000);
+      return;
+    }
+
+    clearTimeout(_creatorNameTimer);
+    const snap = _editSession.snap;
+    _editSession = null;
+    confirmCreatorChange(snap);
+  }
+
+  function prevSigOf(snap) {
+    return [snap.name.trim() || "Adventurer", snap.align, snap.race, snap.subrace || "", snap.class, snap.bg, snap.tone].join("|");
+  }
+
+  async function confirmCreatorChange(snap) {
+    if (!confirm("Your character was updated. The current run will be reset and a fresh opening scene will begin.")) {
+      applyCreatorSnapshot(snap);
+      return;
+    }
+    storyHistory = [];
+    logEl.innerHTML = "";
+    player.recalculate(true); // starting gear for the new sheet, clear custom items, full HP
+    renderInventoryPanel();
+    updateHud();
+    builderEl.classList.add("hidden");
+    await startGame(); // weaves a fresh tone-matched opening for the updated character
+  }
+
   function refreshBuilderUI() {
+    const prevSig = identitySig();
+    const prevNoName = identitySigNoName(); // pre-sync: detects name-only edits (keystrokes)
+    const preSnap = (!_applyingRevert && storyHistory.length > 0 && _editSession === null) ? capturePreEditSnap() : null;
     player.name = charNameInput.value.trim() || "Adventurer";
     player.race = raceSelect.value;
     player.className = classSelect.value;
@@ -2454,6 +2549,9 @@
     renderGearPreview();
 
     updateHud();
+
+    maybeConfirmCreatorChange(prevSig, prevNoName, preSnap);
+    if (_editSession === null) _committedName = player.name; // steady state: sheet name is committed
   }
 
   [charNameInput, raceSelect, classSelect, bgSelect, alignSelect, dmgToneSelect].forEach(el => {
@@ -2555,7 +2653,7 @@ STRICT LAWS FOR THE DM:
     return `As ${player.name}, a Level 1 ${player.alignment} ${player.race}${player.subrace ? ` (${player.subrace})` : ""} ${player.className} (${player.background}), you find yourself at ${loc}. ${hook} ${pick(sensory)} ${pick(toneFlavor)}. What do you do?`;
   }
 
-  async function generateIntro() {
+  async function makeOpeningScene() {
     const identity = `${player.name}, a Level 1 ${player.alignment} ${player.race}${player.subrace ? ` (${player.subrace})` : ""} ${player.className} (${player.background})`;
     let intro;
     try {
@@ -2566,6 +2664,11 @@ STRICT LAWS FOR THE DM:
     } catch (err) {
       intro = generateLocalIntro();
     }
+    return intro;
+  }
+
+  async function generateIntro() {
+    const intro = await makeOpeningScene();
     addMessage(`<strong>DM:</strong> ${intro}`, "dm");
     storyHistory.push({ role: "assistant", content: intro });
   }
