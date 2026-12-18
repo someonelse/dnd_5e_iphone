@@ -2638,9 +2638,12 @@ STRICT LAWS FOR THE DM:
 
   const newRunBtn = document.getElementById("new-run-btn");
   newRunBtn.addEventListener("click", async () => {
-    if (!confirm("Start a brand-new run? The current story will be cleared and a fresh opening scene will begin.")) return;
+    if (!confirm("Start a brand-new run? The new story will begin and your inventory resets to your starting gear.")) return;
     storyHistory = [];
     logEl.innerHTML = "";
+    player.recalculate(true); // reset to level-1 starting gear, clear custom items, restore HP
+    renderInventoryPanel();
+    updateHud();
     builderEl.classList.add("hidden");
     await startGame(); // always weaves a new opening — never the same one twice
   });
