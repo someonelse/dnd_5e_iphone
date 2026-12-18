@@ -727,6 +727,7 @@
           <button class="btn-small" id="sheet-btn" type="button">Sheet</button>
           <button class="btn-small" id="inv-btn" type="button">Inventory</button>
           <button class="btn-small" id="builder-toggle-btn" type="button">Creator</button>
+          <button class="btn-small" id="new-run-btn" type="button" title="Start a brand-new run with a fresh opening scene">New Run</button>
           <button class="btn-small" id="export-btn" type="button" title="Export Save">Export</button>
           <button class="btn-small" id="import-btn" type="button" title="Import Save">Import</button>
           <input type="file" id="import-file" accept=".json" style="display: none;" />
@@ -2499,6 +2500,76 @@ STRICT LAWS FOR THE DM:
 5. Keep responses under 2 short paragraphs, vivid and atmospheric, and end by asking what they do next.`;
   }
 
+  // --- ORIGINAL OPENING SCENE GENERATOR (LLM-first, procedural fallback) ---
+  let _lastIntroSig = "";
+  function generateLocalIntro() {
+    const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+    const toneFlavor = ({
+      "Heroic Fantasy": ["a legend is stirring, and it has your name in its margins", "old magic hums beneath the stones of this place", "the road to something great begins exactly here"],
+      "Sword and Sorcery": ["coin and blood are the only currencies here", "this world is hungry, and it just noticed you", "every shadow on this street hides a knife"],
+      "Epic Fantasy": ["something ancient has turned its gaze this way", "the age of heroes is ending — or beginning", "a war older than memory stirs below your feet"],
+      "Intrigue and Mystery": ["everyone here is selling something, including the rain", "three factions are watching you, and none will admit it", "the truth is buried under a week of polite lies"]
+    }[player.dmgTone] || ["the world holds its breath"]);
+
+    const locations = [
+      "a lantern-lit crossroads where three roads meet",
+      "the back room of the Gilded Tankard, where the ale is thin and the rumors are thick",
+      "a forest trail strung with old warning bells",
+      "the river crossing at dusk, where the ferryman has stopped answering his own name",
+      "a market square mid-argument over a price no one will repeat out loud",
+      "the cellar of a chapel sealed decades ago — and it is not empty",
+      "a harbor where every ship has left except yours",
+      "a mountain pass where the wind carries voices half a day behind you",
+      "a festival street so crowded it takes an hour to cross, and someone keeps stepping into your path",
+      "the last watchtower before the border, its fire burning green"
+    ];
+
+    const hooks = [
+      "A stranger presses a coin into your palm — one you already spent.",
+      "The village bells have started ringing at the wrong hour, and they stop when you do.",
+      "A child runs past barefoot, carrying something that should not fit in their arms.",
+      "Two men in matching cloaks are arguing about a door only you can see.",
+      "Someone has nailed your name to a board — spelled correctly, which is worse than if it weren't.",
+      "The dogs of the whole district have gone quiet at once.",
+      "A cart lies overturned on the road ahead; its cargo is gone, but the wheels are still warm.",
+      "An old woman offers you work you already did last week — and pays in full for doing it again.",
+      "Smoke rises from a direction where nothing burns anymore.",
+      "A messenger sprints past without slowing, and their seal matches yours."
+    ];
+
+    const sensory = [
+      "The air tastes of iron and woodsmoke.",
+      "Fog rolls in off the fields, erasing the road behind you with every step.",
+      "Candle-smoke hangs low under the eaves; nobody lights a second candle.",
+      "Cold rain starts without warning, as if the sky were testing whether you'll stay.",
+      "Dust motes drift through a single shaft of light that shouldn't reach this far.",
+      "Somewhere close, a hound barks once — then thinks better of it."
+    ];
+
+    let loc, hook;
+    do {
+      loc = pick(locations); hook = pick(hooks);
+    } while (loc + "|" + hook === _lastIntroSig && Math.random() < 0.9);
+    _lastIntroSig = loc + "|" + hook;
+
+    return `As ${player.name}, a Level 1 ${player.alignment} ${player.race}${player.subrace ? ` (${player.subrace})` : ""} ${player.className} (${player.background}), you find yourself at ${loc}. ${hook} ${pick(sensory)} ${pick(toneFlavor)}. What do you do?`;
+  }
+
+  async function generateIntro() {
+    const identity = `${player.name}, a Level 1 ${player.alignment} ${player.race}${player.subrace ? ` (${player.subrace})` : ""} ${player.className} (${player.background})`;
+    let intro;
+    try {
+      statusEl.textContent = "Weaving your opening scene...";
+      const reply = await callLLM([{ role: "system", content: `You are an expert D&D 5e Dungeon Master running a "${player.dmgTone}" campaign. Write the ORIGINAL opening scene for a brand-new Level 1 adventure featuring this character: ${identity}. Rules: (1) 2-4 sentences of vivid, concrete second-person prose ("you"). (2) Establish one specific location, an immediate hook or tension, and one sensory detail that fits the tone. (3) Invent something fresh — never a generic "escort a supply wagon" scenario. (4) Do not write actions or dialogue for the character. (5) End with exactly: What do you do?` }], false);
+      intro = (reply || "").trim();
+      if (!intro || intro.length < 30) throw new Error("Intro too short");
+    } catch (err) {
+      intro = generateLocalIntro();
+    }
+    addMessage(`<strong>DM:</strong> ${intro}`, "dm");
+    storyHistory.push({ role: "assistant", content: intro });
+  }
+
   let mlcEngine = null;
   let loadedModelId = null;
   let activeMode = "webgpu";
@@ -2553,7 +2624,7 @@ STRICT LAWS FOR THE DM:
     }
   });
 
-  function startGame() {
+  async function startGame() {
     builderEl.classList.add("hidden");
     logEl.classList.remove("hidden");
     inputEl.disabled = false;
@@ -2561,11 +2632,18 @@ STRICT LAWS FOR THE DM:
     sendBtn.disabled = false;
 
     if (storyHistory.length === 0) {
-      const intro = `As ${player.name}, a Level 1 ${player.race} ${player.className} (${player.background}), you escort a supply wagon along the dirt road toward the frontier town of Phandalin. Rounding a wooded bend, you spot two dead horses sprawled across the trail fifty feet ahead, feathered with black goblin arrows. The thickets on either side are silent. What do you do?`;
-      addMessage(`<strong>DM:</strong> ${intro}`, "dm");
-      storyHistory.push({ role: "assistant", content: intro });
+      await generateIntro(); // fresh, tone-matched original opening every run
     }
   }
+
+  const newRunBtn = document.getElementById("new-run-btn");
+  newRunBtn.addEventListener("click", async () => {
+    if (!confirm("Start a brand-new run? The current story will be cleared and a fresh opening scene will begin.")) return;
+    storyHistory = [];
+    logEl.innerHTML = "";
+    builderEl.classList.add("hidden");
+    await startGame(); // always weaves a new opening — never the same one twice
+  });
 
   async function callLLM(messages, jsonMode = false, retryCount = 0) {
     if (activeMode === "webgpu") {
